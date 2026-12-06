@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import logo from "@/app/images/logo.png"
 import { authClient } from "@/lib/auth-client"
-import { useRouter } from "next/navigation"
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 type AuthMode = "sign-in" | "sign-up"
 type FormEntries = Record<string, FormDataEntryValue>
@@ -24,6 +25,7 @@ const inputClassName =
 
 export function AuthForm({ mode }: AuthFormProps) {
   const isSignUp = mode === "sign-up"
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false)
   const [status, setStatus] = useState("")
 
@@ -33,7 +35,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     setStatus("Signing in...")
 
     try {
-      const { data, error } = await authClient.signIn.email({
+      const { error } = await authClient.signIn.email({
         email: String(email),
         password: String(password),
         rememberMe: true,
@@ -41,51 +43,62 @@ export function AuthForm({ mode }: AuthFormProps) {
       })
 
       if (error) {
-        setStatus(error.message || "Sign in failed!")
-        return
+        toast.error(error.message || "SignIn failed!");
+        setStatus("");
+        return;
       }
 
-      console.log("Sign in successful:", data)
-      setStatus("Sign in successful!")
+      toast.success("Account Logged In Successfully!");
+
+      setStatus("");
+
+      router.push("/");
     } catch (error) {
-      console.error(error)
-      setStatus("Something went wrong. Please try again.")
+      console.error("SignIn error:", error);
+
+      toast.error("Something went wrong. Please try again.");
+      setStatus("");
     }
   }
 
   async function handleSignUp(formEntries: FormEntries) {
-    const { name, email, password, requestedRole } = formEntries
-    const router = useRouter()
+    const { name, email, password, requestedRole } = formEntries;
+
     if (
       requestedRole !== "seeker" &&
-      requestedRole !== "recruiter" &&
-      requestedRole !== "admin"
+      requestedRole !== "recruiter"
     ) {
-      setStatus("Please choose an account type.")
-      return
+      toast.error("Please choose a valid account type.");
+      return;
     }
 
-    setStatus("Creating your account...")
+    setStatus("Creating your account...");
 
     try {
       const { error } = await authClient.signUp.email({
         name: String(name),
         email: String(email),
         password: String(password),
-        requestedRole,
-
-      })
+        requestedRole: String(requestedRole),
+        autoSignIn: false,
+      });
 
       if (error) {
-        setStatus(error.message || "Sign up failed!")
-        return
+        toast.error(error.message || "Sign up failed!");
+        setStatus("");
+        return;
       }
 
-      setStatus("Account created. You can now sign in.")
-      router.refresh()
-      router.push('/sign-in')
-    } catch {
-      setStatus("Something went wrong. Please try again.")
+      toast.success("Account created successfully! Please sign in.");
+
+      setStatus("");
+
+      router.push("/sign-in");
+    } catch (error) {
+      console.error("Signup error:", error);
+
+      toast.error("Something went wrong. Please try again.");
+      setStatus("");
     }
   }
 

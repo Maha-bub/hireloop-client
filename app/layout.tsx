@@ -4,6 +4,7 @@ import "./globals.css"
 import { SiteHeader } from "@/components/site-header"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
+import { Toaster } from "react-hot-toast"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -47,6 +48,23 @@ export default function RootLayout({
             <SiteHeader />
             <main className="flex-1">{children}</main>
           </div>
+          <Toaster
+            position="top-right"
+            reverseOrder={false}
+            toastOptions={{
+              duration: 3000,
+              style: {
+                background: "#0b201a",
+                color: "#fff",
+              },
+              success: {
+                iconTheme: {
+                  primary: "#10b981",
+                  secondary: "#fff",
+                },
+              },
+            }}
+          />
         </ThemeProvider>
       </body>
     </html>
