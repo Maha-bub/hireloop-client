@@ -3,12 +3,13 @@
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X } from "lucide-react"
+import { LogOut, Menu, X } from "lucide-react"
 import * as React from "react"
 
 import logo from "@/app/images/logo.png"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { authClient, useSession } from "@/lib/auth-client"
 
 const navItems = [
   { href: "/jobs", label: "Browse Jobs" },
@@ -23,11 +24,13 @@ function isActivePath(pathname: string, href: string) {
 export function SiteHeader() {
   const pathname = usePathname()
   const [open, setOpen] = React.useState(false)
+  const sessionUser = useSession()
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#010103]/85 px-4 py-3 backdrop-blur-md sm:px-8 lg:px-12">
       <div className="mx-auto w-full max-w-[1800px]">
         <div className="flex h-14 items-center justify-between gap-4 rounded-[14px] border border-white/[0.07] bg-[#1a1a1f] px-4 shadow-[0_1px_2px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.04)] sm:h-[74px] sm:px-6">
+          {/* Logo */}
           <Link
             href="/"
             className="flex shrink-0 items-center"
@@ -44,52 +47,93 @@ export function SiteHeader() {
             />
           </Link>
 
-          <div className="ml-auto hidden shrink-0 items-center gap-5 lg:flex lg:gap-6">
-            <nav
-              aria-label="Primary"
-              className="flex items-center gap-5 whitespace-nowrap lg:gap-6 xl:gap-10"
-            >
-              {navItems.map((item) => {
-                const active = isActivePath(pathname, item.href)
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center gap-2 lg:flex">
+            {navItems.map((item) => {
+              const active = isActivePath(pathname, item.href)
 
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "text-[16px] leading-[1.8] transition-colors",
-                      active
-                        ? "font-medium text-white"
-                        : "font-normal text-[#ededef] hover:text-white"
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "rounded-lg px-4 py-2 text-sm transition-colors",
+                    active
+                      ? "bg-white/10 font-medium text-white"
+                      : "text-[#ededef] hover:bg-white/5 hover:text-white"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Desktop Auth Section */}
+          <div className="hidden items-center gap-3 lg:flex">
+            {sessionUser?.data ? (
+              <>
+                <div className="flex items-center gap-3">
+                  <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#5c53fe] text-sm font-bold text-white">
+                    {sessionUser.data.user.image ? (
+                      <Image
+                        src={sessionUser.data.user.image}
+                        alt={sessionUser.data.user.name}
+                        width={40}
+                        height={40}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      sessionUser.data.user.name?.charAt(0).toUpperCase()
                     )}
-                  >
-                    {item.label}
-                  </Link>
-                )
-              })}
-            </nav>
+                  </div>
 
-            <span className="h-6 w-px bg-[#a8a8a8]/40" aria-hidden="true" />
+                  <div className="max-w-[140px]">
+                    <p className="text-xs text-white/50">Welcome back,</p>
+                    <p className="truncate text-sm font-semibold text-white">
+                      {sessionUser.data.user.name}
+                    </p>
+                  </div>
+                </div>
 
-            <Link
-              href="/sign-in"
-              className="inline-flex h-10 shrink-0 items-center rounded-xl bg-white px-5 text-[16px] font-semibold whitespace-nowrap text-[#5c53fe] transition-colors hover:bg-[#ece9ff]"
-            >
-              Sign In
-            </Link>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const { error } = await authClient.signOut()
+                    if (!error) {
+                      setOpen(false)
+                    }
+                  }}
+                  className="flex h-10 items-center gap-2 rounded-xl border border-red-400/20 bg-red-500/10 px-4 text-sm font-semibold text-red-400 transition hover:bg-red-500/20"
+                >
+                  <LogOut className="size-4" />
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/sign-in"
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-[#5c53fe] transition hover:bg-[#ece9ff]"
+                >
+                  Sign In
+                </Link>
 
-            <Link
-              href="/sign-up"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "h-11 rounded-xl border-0 bg-[#5c53fe] px-6 text-[16px] font-medium text-[#ededef] hover:bg-[#4b42f0] active:translate-y-0"
-              )}
-            >
-              Get Started
-            </Link>
+                <Link
+                  href="/sign-up"
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "h-10 rounded-xl border-0 bg-[#5c53fe] text-sm font-medium text-white hover:bg-[#4b42f0]"
+                  )}
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
 
+          {/* Mobile Menu Toggle */}
           <button
             type="button"
             className="flex size-10 items-center justify-center rounded-xl text-[#ededef] transition-colors hover:bg-white/10 hover:text-white lg:hidden"
@@ -106,11 +150,13 @@ export function SiteHeader() {
           </button>
         </div>
 
-        {open ? (
+        {/* Mobile Dropdown */}
+        {open && (
           <div
             id="mobile-nav"
-            className="mt-2 rounded-[14px] border border-white/[0.07] bg-[#1a1a1f] p-3 shadow-[0_1px_2px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.04)] lg:hidden"
+            className="mt-2 rounded-[14px] border border-white/[0.07] bg-[#1a1a1f] p-3 shadow-lg lg:hidden"
           >
+            {/* Mobile Navigation */}
             <nav aria-label="Mobile primary" className="flex flex-col gap-1">
               {navItems.map((item) => {
                 const active = isActivePath(pathname, item.href)
@@ -122,10 +168,10 @@ export function SiteHeader() {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "rounded-lg px-3 py-2.5 text-[16px] transition-colors",
+                      "rounded-lg px-3 py-2.5 text-base transition-colors",
                       active
                         ? "bg-white/10 font-medium text-white"
-                        : "font-normal text-[#ededef] hover:bg-white/5 hover:text-white"
+                        : "text-[#ededef] hover:bg-white/5 hover:text-white"
                     )}
                   >
                     {item.label}
@@ -134,27 +180,70 @@ export function SiteHeader() {
               })}
             </nav>
 
-            <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3">
-              <Link
-                href="/sign-in"
-                onClick={() => setOpen(false)}
-                className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-5 text-[16px] font-semibold text-[#5c53fe] transition-colors hover:bg-[#ece9ff]"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/sign-up"
-                onClick={() => setOpen(false)}
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "h-11 w-full rounded-xl border-0 bg-[#5c53fe] text-[16px] font-medium text-[#ededef] hover:bg-[#4b42f0]"
-                )}
-              >
-                Get Started
-              </Link>
-            </div>
+            {/* Mobile Auth Section */}
+            {sessionUser?.data ? (
+              <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3">
+                <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
+                  <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#5c53fe] text-sm font-bold text-white">
+                    {sessionUser.data.user.image ? (
+                      <Image
+                        src={sessionUser.data.user.image}
+                        alt={sessionUser.data.user.name}
+                        width={40}
+                        height={40}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      sessionUser.data.user.name?.charAt(0).toUpperCase()
+                    )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs text-white/50">Welcome back,</p>
+                    <p className="truncate text-sm font-semibold text-white">
+                      {sessionUser.data.user.name}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const { error } = await authClient.signOut()
+                    if (!error) {
+                      setOpen(false)
+                    }
+                  }}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-400/20 bg-red-500/10 text-sm font-semibold text-red-400 transition hover:bg-red-500/20"
+                >
+                  <LogOut className="size-4" />
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3">
+                <Link
+                  href="/sign-in"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-5 text-base font-semibold text-[#5c53fe] transition hover:bg-[#ece9ff]"
+                >
+                  Sign In
+                </Link>
+
+                <Link
+                  href="/sign-up"
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "h-11 w-full rounded-xl border-0 bg-[#5c53fe] text-base font-medium text-white hover:bg-[#4b42f0]"
+                  )}
+                >
+                  Get Started
+                </Link>
+              </div>
+            )}
           </div>
-        ) : null}
+        )}
       </div>
     </header>
   )
