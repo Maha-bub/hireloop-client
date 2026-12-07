@@ -2,19 +2,14 @@
 
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
-import {
-  ArrowRight,
-  Check,
-  Eye,
-  EyeOff,
-  Sparkles,
-} from "lucide-react"
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import logo from "@/app/images/logo.png";
+import { ArrowRight, Check, Eye, EyeOff, Sparkles } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@/components/ui/button"
+import Image from "next/image"
+import logo from "@/app/images/logo.png"
+import { authClient } from "@/lib/auth-client"
 
 type AuthMode = "sign-in" | "sign-up"
 type FormEntries = Record<string, FormDataEntryValue>
@@ -31,16 +26,62 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [status, setStatus] = useState("")
 
-  function handleSignIn(formEntries: FormEntries) {
-    setStatus(
-      `Sign-in form received ${Object.keys(formEntries).length} fields. Connect this handler to authentication when ready.`
-    )
+  async function handleSignIn(formEntries: FormEntries) {
+    const { email, password } = formEntries
+
+    setStatus("Signing in...")
+
+    try {
+      const { error } = await authClient.signIn.email({
+        email: String(email),
+        password: String(password),
+        rememberMe: true,
+        callbackURL: "/",
+      })
+
+      if (error) {
+        setStatus(error.message || "Sign in failed!")
+        return
+      }
+
+      setStatus("Sign in successful!")
+    } catch {
+      setStatus("Something went wrong. Please try again.")
+    }
   }
 
-  function handleSignUp(formEntries: FormEntries) {
-    setStatus(
-      `Sign-up form received ${Object.keys(formEntries).length} fields. Connect this handler to authentication when ready.`
-    )
+  async function handleSignUp(formEntries: FormEntries) {
+    const { name, email, password, requestedRole } = formEntries
+
+    if (
+      requestedRole !== "seeker" &&
+      requestedRole !== "recruiter" &&
+      requestedRole !== "admin"
+    ) {
+      setStatus("Please choose an account type.")
+      return
+    }
+
+    setStatus("Creating your account...")
+
+    try {
+      const { error } = await authClient.signUp.email({
+        name: String(name),
+        email: String(email),
+        password: String(password),
+        requestedRole,
+        callbackURL: "/sign-in",
+      })
+
+      if (error) {
+        setStatus(error.message || "Sign up failed!")
+        return
+      }
+
+      setStatus("Account created successfully!")
+    } catch {
+      setStatus("Something went wrong. Please try again.")
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -48,7 +89,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     const formEntries = Object.fromEntries(
       new FormData(event.currentTarget).entries()
-    )
+    ) as FormEntries
 
     if (isSignUp) {
       handleSignUp(formEntries)
@@ -80,8 +121,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             <div className="absolute inset-24 rounded-full border border-white/[0.06]" />
           </div>
 
-
-
           <div className="relative max-w-sm">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#8b83ff]/20 bg-[#5c53fe]/10 px-3 py-1.5 text-xs font-medium text-[#c7c3ff]">
               <Sparkles className="size-3.5" aria-hidden="true" />
@@ -90,7 +129,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
             <Link
               href="/"
-              className="flex h-[44px] w-[154px] my-5 shrink-0 items-center"
+              className="my-5 flex h-[44px] w-[154px] shrink-0 items-center"
               aria-label="HireLoop home"
             >
               <Image
@@ -158,14 +197,14 @@ export function AuthForm({ mode }: AuthFormProps) {
               </p>
             </div>
 
-
-
             <form onSubmit={handleSubmit} className="space-y-5">
-
               {/* Full Name */}
               {isSignUp && (
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-sm font-medium text-white/80">
+                  <Label
+                    htmlFor="name"
+                    className="text-sm font-medium text-white/80"
+                  >
                     Full name
                   </Label>
 
@@ -181,9 +220,47 @@ export function AuthForm({ mode }: AuthFormProps) {
                 </div>
               )}
 
+              {isSignUp && (
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="requestedRole"
+                    className="text-sm font-medium text-white/80"
+                  >
+                    I want to join as
+                  </Label>
+                  <select
+                    id="requestedRole"
+                    name="requestedRole"
+                    defaultValue=""
+                    className={`${inputClassName} appearance-none`}
+                    required
+                  >
+                    <option value="" disabled>
+                      Select an account type
+                    </option>
+                    <option value="seeker" className="bg-[#101014]">
+                      Job seeker
+                    </option>
+                    <option value="recruiter" className="bg-[#101014]">
+                      Recruiter
+                    </option>
+                    <option value="admin" className="bg-[#101014]">
+                      Admin (request access)
+                    </option>
+                  </select>
+                  <p className="text-xs leading-5 text-white/40">
+                    Your selection is saved as your requested account type.
+                    Admin permissions must be granted separately after signup.
+                  </p>
+                </div>
+              )}
+
               {/* Email */}
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium text-white/80">
+                <Label
+                  htmlFor="email"
+                  className="text-sm font-medium text-white/80"
+                >
                   Email address
                 </Label>
 
@@ -223,7 +300,9 @@ export function AuthForm({ mode }: AuthFormProps) {
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
-                    autoComplete={isSignUp ? "new-password" : "current-password"}
+                    autoComplete={
+                      isSignUp ? "new-password" : "current-password"
+                    }
                     placeholder="Enter your password"
                     minLength={8}
                     className={`${inputClassName} pr-12`}
@@ -232,7 +311,9 @@ export function AuthForm({ mode }: AuthFormProps) {
 
                   <button
                     type="button"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword((visible) => !visible)}
                     className="absolute top-1/2 right-3 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-white/45 transition hover:bg-white/5 hover:text-white"
@@ -297,7 +378,6 @@ export function AuthForm({ mode }: AuthFormProps) {
               >
                 {status}
               </p>
-
             </form>
 
             <p className="mt-3 text-center text-sm text-white/50">
