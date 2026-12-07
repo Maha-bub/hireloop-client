@@ -35,6 +35,7 @@ export function SiteHeader() {
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
+          router.refresh()
           router.push("/sign-in"); // redirect to login page
         },
       },

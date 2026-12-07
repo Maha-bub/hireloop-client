@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import logo from "@/app/images/logo.png"
 import { authClient } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
 
 type AuthMode = "sign-in" | "sign-up"
 type FormEntries = Record<string, FormDataEntryValue>
@@ -32,7 +33,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     setStatus("Signing in...")
 
     try {
-      const { error } = await authClient.signIn.email({
+      const { data, error } = await authClient.signIn.email({
         email: String(email),
         password: String(password),
         rememberMe: true,
@@ -44,15 +45,17 @@ export function AuthForm({ mode }: AuthFormProps) {
         return
       }
 
+      console.log("Sign in successful:", data)
       setStatus("Sign in successful!")
-    } catch {
+    } catch (error) {
+      console.error(error)
       setStatus("Something went wrong. Please try again.")
     }
   }
 
   async function handleSignUp(formEntries: FormEntries) {
     const { name, email, password, requestedRole } = formEntries
-
+    const router = useRouter()
     if (
       requestedRole !== "seeker" &&
       requestedRole !== "recruiter" &&
@@ -70,7 +73,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         email: String(email),
         password: String(password),
         requestedRole,
-        callbackURL: "/sign-in",
+
       })
 
       if (error) {
@@ -78,7 +81,9 @@ export function AuthForm({ mode }: AuthFormProps) {
         return
       }
 
-      setStatus("Account created successfully!")
+      setStatus("Account created. You can now sign in.")
+      router.refresh()
+      router.push('/sign-in')
     } catch {
       setStatus("Something went wrong. Please try again.")
     }
@@ -249,8 +254,8 @@ export function AuthForm({ mode }: AuthFormProps) {
                     </option>
                   </select>
                   <p className="text-xs leading-5 text-white/40">
-                    Your selection is saved as your requested account type.
-                    Admin permissions must be granted separately after signup.
+                    Admin access must be granted by an administrator after
+                    signup.
                   </p>
                 </div>
               )}
