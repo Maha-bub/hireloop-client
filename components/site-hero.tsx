@@ -153,7 +153,7 @@ export function SiteHero() {
         {/* Stats band — sits on the globe */}
         <div className="relative mt-24 w-full sm:mt-32 lg:mt-40">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10">
-            <div className="absolute top-5 left-0 right-0 mx-auto h-[380px] w-[820px] rounded-full bg-[#5c53fe]/25 blur-[100px]" />
+            <div className="absolute top-5 left-0 right-0 mx-auto h-[380px] w-[820px] rounded-full bg-[#5c53fe]/25 blur-[120px]" />
             <Image
               src={globe}
               alt=""

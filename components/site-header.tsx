@@ -73,14 +73,14 @@ export function SiteHeader() {
             <span className="h-6 w-px bg-[#a8a8a8]/40" aria-hidden="true" />
 
             <Link
-              href="/login"
+              href="/sign-in"
               className="inline-flex h-10 shrink-0 items-center rounded-xl bg-white px-5 text-[16px] font-semibold whitespace-nowrap text-[#5c53fe] transition-colors hover:bg-[#ece9ff]"
             >
               Sign In
             </Link>
 
             <Link
-              href="/register"
+              href="/sign-up"
               className={cn(
                 buttonVariants({ size: "lg" }),
                 "h-11 rounded-xl border-0 bg-[#5c53fe] px-6 text-[16px] font-medium text-[#ededef] hover:bg-[#4b42f0] active:translate-y-0"
@@ -136,14 +136,14 @@ export function SiteHeader() {
 
             <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3">
               <Link
-                href="/login"
+                href="/sign-in"
                 onClick={() => setOpen(false)}
                 className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-5 text-[16px] font-semibold text-[#5c53fe] transition-colors hover:bg-[#ece9ff]"
               >
                 Sign In
               </Link>
               <Link
-                href="/register"
+                href="/sign-up"
                 onClick={() => setOpen(false)}
                 className={cn(
                   buttonVariants({ size: "lg" }),

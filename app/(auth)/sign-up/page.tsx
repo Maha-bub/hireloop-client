@@ -1,11 +1,5 @@
-import React from 'react';
+import { AuthForm } from "../auth-form"
 
-const SignUpPage = () => {
-    return (
-        <div>
-            
-        </div>
-    );
-};
-
-export default SignUpPage;
+export default function SignUpPage() {
+  return <AuthForm mode="sign-up" />
+}
