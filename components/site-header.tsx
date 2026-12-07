@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { LogOut, Menu, X } from "lucide-react"
 import * as React from "react"
 
@@ -10,6 +10,8 @@ import logo from "@/app/images/logo.png"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { authClient, useSession } from "@/lib/auth-client"
+
+
 
 const navItems = [
   { href: "/jobs", label: "Browse Jobs" },
@@ -21,10 +23,25 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
+
 export function SiteHeader() {
   const pathname = usePathname()
   const [open, setOpen] = React.useState(false)
   const sessionUser = useSession()
+  const router = useRouter()
+
+  const handleSignOut = async () => {
+
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.push("/sign-in"); // redirect to login page
+        },
+      },
+    });
+  }
+
+
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#010103]/85 px-4 py-3 backdrop-blur-md sm:px-8 lg:px-12">
@@ -99,15 +116,11 @@ export function SiteHeader() {
 
                 <button
                   type="button"
-                  onClick={async () => {
-                    const { error } = await authClient.signOut()
-                    if (!error) {
-                      setOpen(false)
-                    }
-                  }}
+                  onClick={handleSignOut}
                   className="flex h-10 items-center gap-2 rounded-xl border border-red-400/20 bg-red-500/10 px-4 text-sm font-semibold text-red-400 transition hover:bg-red-500/20"
                 >
-                  <LogOut className="size-4" />
+                  <LogOut className="size-4"
+                    onClick={handleSignOut} />
                   Sign Out
                 </button>
               </>
