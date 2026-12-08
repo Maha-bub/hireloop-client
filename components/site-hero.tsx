@@ -42,10 +42,10 @@ export function SiteHero() {
           fill
           priority
           sizes="100vw"
-          className="scale-105 object-cover object-top opacity-40 blur-[24px]"
+          className="scale-105 object-cover object-top opacity-40 blur-xl"
         />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_-15%,rgba(92,83,254,0.55),transparent_72%)]" />
-        <div className="absolute inset-x-0 top-[42%] h-[460px] bg-[radial-gradient(ellipse_55%_50%_at_50%_50%,rgba(92,83,254,0.28),transparent_72%)]" />
+        <div className="absolute inset-x-0 top-[42%] h-115 bg-[radial-gradient(ellipse_55%_50%_at_50%_50%,rgba(92,83,254,0.28),transparent_72%)]" />
         <Image
           src={heroDots}
           alt=""
@@ -153,16 +153,16 @@ export function SiteHero() {
         {/* Stats band — sits on the globe */}
         <div className="relative mt-24 w-full sm:mt-32 lg:mt-40">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10">
-            <div className="absolute top-5 left-0 right-0 mx-auto h-[380px] w-[820px] rounded-full bg-[#5c53fe]/25 blur-[120px]" />
+            <div className="absolute top-5 left-0 right-0 mx-auto h-95 w-205 rounded-full bg-[#5c53fe]/25 blur-[120px]" />
             <Image
               src={globe}
               alt=""
-              className="relative mx-auto w-[720px] max-w-none -translate-y-[29%] opacity-55 mix-blend-screen sm:w-[980px] lg:w-[1240px] xl:w-[1340px]"
+              className="relative mx-auto w-[720px] max-w-none translate-y-[-29%] opacity-55 mix-blend-screen sm:w-245 lg:w-310 xl:w-335"
             />
           </div>
 
           <div className="relative flex flex-col items-center gap-10 sm:gap-12">
-            <p className="max-w-[600px] text-center font-display text-[26px] leading-[1.3] font-medium tracking-[-0.02em] text-balance text-white/70 sm:text-[34px] lg:text-[40px]">
+            <p className="max-w-150 text-center font-display text-[26px] leading-[1.3] font-medium tracking-[-0.02em] text-balance text-white/70 sm:text-[34px] lg:text-[40px]">
               Assisting over 15,000 job seekers find their dream positions.
             </p>
 

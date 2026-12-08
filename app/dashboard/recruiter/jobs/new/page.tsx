@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import CreateJobs from "@/lib/actions/jobs"
+import type { JobFormEntries } from "@/lib/actions/jobs"
 
 const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Internship"]
 
@@ -76,11 +78,12 @@ export default function AddNewJobPage() {
   const [jobType, setJobType] = useState(JOB_TYPES[0])
   const [isRemote, setIsRemote] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const formData = new FormData(event.currentTarget)
-    const job = {
+    const formData = new FormData(event.currentTarget);
+
+    const formEntries: JobFormEntries = {
       title: String(formData.get("title") ?? "").trim(),
       company: String(formData.get("company") ?? "").trim(),
       category: String(formData.get("category") ?? ""),
@@ -93,16 +96,21 @@ export default function AddNewJobPage() {
       frequency: String(formData.get("frequency") ?? ""),
       responsibilities: String(formData.get("responsibilities") ?? "").trim(),
       requirements: String(formData.get("requirements") ?? "").trim(),
-    }
+    };
 
-    if (!job.category) {
+    if (!formEntries.category) {
       toast.error("Please choose a job category.")
       return
     }
 
-    // No jobs API yet, so the collected values are logged for now.
-    console.log("New job data:", job)
-    toast.success(`"${job.title}" is ready to publish.`)
+    const result = await CreateJobs(formEntries)
+    console.log("created jobs",result)
+    if (!result.success) {
+      toast.error(result.error)
+      return
+    }
+
+    toast.success(`"${formEntries.title}" was posted successfully.`)
   }
 
   return (
@@ -110,7 +118,7 @@ export default function AddNewJobPage() {
       onSubmit={handleSubmit}
       className="min-h-svh bg-[#131314] px-4 py-6 text-white sm:px-6 lg:px-8"
     >
-      <div className="mx-auto w-full max-w-[1032px]">
+      <div className="mx-auto w-full max-w-258">
         {/* Page header */}
         <div className="flex flex-col gap-4 border-b border-[#2a2a2b]/40 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -205,11 +213,10 @@ export default function AddNewJobPage() {
                       variant="ghost"
                       aria-pressed={jobType === type}
                       onClick={() => setJobType(type)}
-                      className={`h-11 rounded-xl border text-sm font-medium ${
-                        jobType === type
-                          ? "border-[#5c53fe]/50 bg-[#232327] text-white hover:bg-[#232327] hover:text-white dark:hover:bg-[#232327]"
-                          : "border-transparent bg-[#1e1e21] text-[#a0a0ab] hover:bg-[#232327] hover:text-white dark:hover:bg-[#232327]"
-                      }`}
+                      className={`h-11 rounded-xl border text-sm font-medium ${jobType === type
+                        ? "border-[#5c53fe]/50 bg-[#232327] text-white hover:bg-[#232327] hover:text-white dark:hover:bg-[#232327]"
+                        : "border-transparent bg-[#1e1e21] text-[#a0a0ab] hover:bg-[#232327] hover:text-white dark:hover:bg-[#232327]"
+                        }`}
                     >
                       {type}
                     </Button>
@@ -273,7 +280,7 @@ export default function AddNewJobPage() {
                     id="deadline"
                     name="deadline"
                     type="date"
-                    className={`${inputStyles} [color-scheme:dark]`}
+                    className={`${inputStyles} scheme-dark`}
                   />
                 </Field>
               </div>
