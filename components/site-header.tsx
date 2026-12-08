@@ -13,11 +13,6 @@ import { authClient, useSession } from "@/lib/auth-client"
 
 
 
-const navItems = [
-  { href: "/jobs", label: "Browse Jobs" },
-  { href: "/companies", label: "Company" },
-  { href: "/pricing", label: "Pricing" },
-]
 
 function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
@@ -29,6 +24,15 @@ export function SiteHeader() {
   const [open, setOpen] = React.useState(false)
   const sessionUser = useSession()
   const router = useRouter()
+  console.log(sessionUser)
+
+
+  const navItems = [
+    { href: "/jobs", label: "Browse Jobs" },
+    { href: "/companies", label: "Company" },
+    { href: "/pricing", label: "Pricing" },
+    { href: `/dashboard/${sessionUser?.data?.user.role || 'seeker'}`, label: "Dashbosrd" },
+  ]
 
   const handleSignOut = async () => {
 
@@ -141,7 +145,7 @@ export function SiteHeader() {
                     "h-10 rounded-xl border-0 bg-[#5c53fe] text-sm font-medium text-white hover:bg-[#4b42f0]"
                   )}
                 >
-                  Get Started
+                 Register
                 </Link>
               </>
             )}
@@ -252,7 +256,7 @@ export function SiteHeader() {
                     "h-11 w-full rounded-xl border-0 bg-[#5c53fe] text-base font-medium text-white hover:bg-[#4b42f0]"
                   )}
                 >
-                  Get Started
+                 Register
                 </Link>
               </div>
             )}
