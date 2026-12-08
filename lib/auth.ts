@@ -5,7 +5,7 @@ const client = new MongoClient(process.env.MONGODB_CLIENT_URI as string)
 const db = client.db("hireloopDB")
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: process.env.BETTER_AUTH_URL ?? process.env.BETTER_AUTH_BASE_URL,
 
   user: {
     additionalFields: {
@@ -18,6 +18,23 @@ export const auth = betterAuth({
         type: ["seeker", "recruiter", "admin"],
         required: true,
         input: true,
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const requestedRole = user.requestedRole
+
+          return {
+            data: {
+              ...user,
+              // Recruiters are granted immediately; admin stays request-only.
+              role: requestedRole === "recruiter" ? "recruiter" : "seeker",
+            },
+          }
+        },
       },
     },
   },

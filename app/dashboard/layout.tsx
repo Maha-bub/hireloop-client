@@ -1,19 +1,30 @@
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import React from 'react';
-import { DashboardSidebar } from '../components/DashboardSidebar';
+import type { ReactNode } from "react"
+import { redirect } from "next/navigation"
 
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
+import { getDashboardRole } from "@/lib/dashboard"
+import { getDashboardUser } from "@/lib/dashboard-session"
 
+import { DashboardSidebar } from "../components/DashboardSidebar"
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
-    return (
-        <SidebarProvider>
-            <DashboardSidebar />
-            <main>
-                <SidebarTrigger />
-                {children}
-            </main>
-        </SidebarProvider>
-    );
-};
+export default async function DashboardLayout({
+  children,
+}: {
+  children: ReactNode
+}) {
+  const user = await getDashboardUser()
 
-export default Layout;
+  if (!user) {
+    redirect("/sign-in")
+  }
+
+  return (
+    <SidebarProvider>
+      <DashboardSidebar role={getDashboardRole(user.role)} />
+      <main>
+        <SidebarTrigger />
+        {children}
+      </main>
+    </SidebarProvider>
+  )
+}
