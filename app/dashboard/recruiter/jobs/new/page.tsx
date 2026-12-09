@@ -19,6 +19,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import CreateJobs from "@/lib/actions/jobs"
 import type { JobFormEntries } from "@/lib/actions/jobs"
+import { useRouter } from "next/navigation"
 
 const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Internship"]
 
@@ -77,6 +78,7 @@ function Field({
 export default function AddNewJobPage() {
   const [jobType, setJobType] = useState(JOB_TYPES[0])
   const [isRemote, setIsRemote] = useState(false)
+  const router = useRouter()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -104,12 +106,12 @@ export default function AddNewJobPage() {
     }
 
     const result = await CreateJobs(formEntries)
-    console.log("created jobs",result)
+    console.log("created jobs", result)
     if (!result.success) {
       toast.error(result.error)
       return
     }
-
+    router.push("/dashboard/recruiter/jobs")
     toast.success(`"${formEntries.title}" was posted successfully.`)
   }
 

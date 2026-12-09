@@ -1,5 +1,7 @@
 'use server'
 
+import type { ManagedJob } from "../api/jobs"
+
 export type JobFormEntries = {
     title: string
     company: string
@@ -44,3 +46,44 @@ export default async function CreateJobs(data: JobFormEntries) {
         }
     }
 }
+
+
+export async function deleteJob(id: string): Promise<{ deletedCount: number }> {
+    const response = await fetch(`${BASE_URL}/jobs/${id}`, {
+        method: "DELETE",
+    })
+    const result = await response.json().catch(() => null)
+
+    if (!response.ok) {
+        throw new Error(
+            result?.message || result?.error || `Could not delete job (HTTP ${response.status}).`,
+        )
+    }
+
+    return result as { deletedCount: number }
+}
+
+
+export async function getJob(id: string): Promise<ManagedJob> {
+  const jobs = await getJobs()
+  const job = jobs.find((item) => String(item._id) === id)
+
+  if (!job) throw new Error(`Job ${id} was not found.`)
+  return job
+}
+
+export async function getJobs(): Promise<ManagedJob[]> {
+    const response = await fetch(`${BASE_URL}/jobs`, { cache: "no-store" })
+    const result = await response.json().catch(() => null)
+
+    if (!response.ok) {
+        throw new Error(
+            result?.message || result?.error || `Could not fetch jobs (HTTP ${response.status}).`,
+        )
+    }
+
+    if (Array.isArray(result)) return result as ManagedJob[]
+    if (result && Array.isArray(result.jobs)) return result.jobs as ManagedJob[]
+    throw new Error("The jobs API returned an unexpected response.")
+}
+
