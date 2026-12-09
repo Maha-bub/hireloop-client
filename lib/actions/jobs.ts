@@ -68,17 +68,8 @@ export async function deleteJob(id: string): Promise<{ deletedCount: number }> {
     return result as { deletedCount: number }
 }
 
-
-export async function getJob(id: string): Promise<ManagedJob> {
-  const jobs = await getJobs()
-  const job = jobs.find((item) => String(item._id) === id)
-
-  if (!job) throw new Error(`Job ${id} was not found.`)
-  return job
-}
-
-export async function getJobs(): Promise<ManagedJob[]> {
-    const response = await fetch(`${BASE_URL}/jobs`, { cache: "no-store" })
+export async function getJobs(query = ''): Promise<ManagedJob[]> {
+    const response = await fetch(`${BASE_URL}/jobs?${query}}`, { cache: "no-store" })
     const result = await response.json().catch(() => null)
 
     if (!response.ok) {
@@ -91,4 +82,13 @@ export async function getJobs(): Promise<ManagedJob[]> {
     if (result && Array.isArray(result.jobs)) return result.jobs as ManagedJob[]
     throw new Error("The jobs API returned an unexpected response.")
 }
+
+export async function getJob(id: string): Promise<ManagedJob> {
+    const jobs = await getJobs()
+    const job = jobs.find((item) => String(item._id) === id)
+
+    if (!job) throw new Error(`Job ${id} was not found.`)
+    return job
+}
+
 

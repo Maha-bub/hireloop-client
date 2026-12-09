@@ -24,14 +24,14 @@ export function SiteHeader() {
   const [open, setOpen] = React.useState(false)
   const sessionUser = useSession()
   const router = useRouter()
-  console.log(sessionUser)
+  // console.log(sessionUser)
 
 
   const navItems = [
     { href: "/jobs", label: "Browse Jobs" },
     { href: "/companies", label: "Company" },
     { href: "/pricing", label: "Pricing" },
-    { href: `/dashboard/${sessionUser?.data?.user.role || 'seeker'}`, label: "Dashbosrd" },
+    { href: `/dashboard/${sessionUser?.data?.user.role || 'seeker'}`, label: "Dashboard" },
   ]
 
   const handleSignOut = async () => {
