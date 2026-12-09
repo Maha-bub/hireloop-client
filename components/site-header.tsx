@@ -28,7 +28,7 @@ export function SiteHeader() {
 
 
   const navItems = [
-    { href: "/jobs", label: "Browse Jobs" },
+    { href: "/browse-jobs", label: "Browse Jobs" },
     { href: "/companies", label: "Company" },
     { href: "/pricing", label: "Pricing" },
     { href: `/dashboard/${sessionUser?.data?.user.role || 'seeker'}`, label: "Dashboard" },
