@@ -35,15 +35,89 @@ const JOB_CATEGORIES = [
 ]
 
 const SALARY_FREQUENCIES = ["per hour", "per month", "per year"]
+const JOB_STATUSES = ["Active", "Closed"] as const
 
-const inputStyles =
+const controlStyles =
   "h-11 w-full rounded-xl border-0 bg-[#1e1e21] px-4 text-sm text-white placeholder:text-[#5a5a60] focus-visible:ring-2 focus-visible:ring-[#5c53fe]/60 dark:bg-[#1e1e21]"
 
-const selectStyles =
-  "h-11 w-full rounded-xl border-0 bg-[#1e1e21] px-4 text-sm text-white data-placeholder:text-[#5a5a60] focus-visible:ring-2 focus-visible:ring-[#5c53fe]/60 dark:bg-[#1e1e21]"
-
 const textareaStyles =
-  "min-h-[98px] rounded-xl border-0 bg-[#1e1e21] px-4 py-3 text-sm text-white placeholder:text-[#5a5a60] focus-visible:ring-2 focus-visible:ring-[#5c53fe]/60 dark:bg-[#1e1e21]"
+  "min-h-[98px] w-full rounded-xl border-0 bg-[#1e1e21] px-4 py-3 text-sm text-white placeholder:text-[#5a5a60] focus-visible:ring-2 focus-visible:ring-[#5c53fe]/60 dark:bg-[#1e1e21]"
+const selectContentStyles = "border border-[#2a2a2b] bg-[#1e1e21] text-white"
+const selectItemStyles = "focus:bg-[#2a2a2b] focus:text-white"
+
+type FormFieldProps = {
+  id: string
+  name: string
+  label: string
+  required?: boolean
+} & (
+  | {
+      kind: "input"
+      inputType?: "text" | "number" | "date"
+      placeholder?: string
+      min?: number
+      icon?: ReactNode
+    }
+  | {
+      kind: "select"
+      options: readonly string[]
+      placeholder?: string
+      defaultValue?: string
+    }
+  | { kind: "textarea"; placeholder?: string }
+)
+
+function FormField(props: FormFieldProps) {
+  const { id, name, label, required } = props
+
+  return (
+    <Field label={label} htmlFor={id}>
+      {props.kind === "input" && (
+        <div className={props.icon ? "relative" : undefined}>
+          <Input
+            id={id}
+            name={name}
+            type={props.inputType ?? "text"}
+            required={required}
+            min={props.min}
+            placeholder={props.placeholder}
+            className={`${controlStyles}${props.icon ? " pr-10" : ""}${props.inputType === "date" ? " scheme-dark" : ""}`}
+          />
+          {props.icon && (
+            <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[#a0a0ab]">
+              {props.icon}
+            </span>
+          )}
+        </div>
+      )}
+
+      {props.kind === "select" && (
+        <Select name={name} defaultValue={props.defaultValue}>
+          <SelectTrigger id={id} className={`${controlStyles} data-placeholder:text-[#5a5a60]`}>
+            <SelectValue placeholder={props.placeholder} />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} className={selectContentStyles}>
+            {props.options.map((option) => (
+              <SelectItem key={option} value={option} className={selectItemStyles}>
+                {option}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+
+      {props.kind === "textarea" && (
+        <Textarea
+          id={id}
+          name={name}
+          required={required}
+          placeholder={props.placeholder}
+          className={textareaStyles}
+        />
+      )}
+    </Field>
+  )
+}
 
 function SectionHeading({ step, title }: { step: number; title: string }) {
   return (
@@ -98,10 +172,16 @@ export default function AddNewJobPage() {
       frequency: String(formData.get("frequency") ?? ""),
       responsibilities: String(formData.get("responsibilities") ?? "").trim(),
       requirements: String(formData.get("requirements") ?? "").trim(),
+      status: String(formData.get("status") ?? "") as JobFormEntries["status"],
     };
 
     if (!formEntries.category) {
       toast.error("Please choose a job category.")
+      return
+    }
+
+    if (!JOB_STATUSES.includes(formEntries.status)) {
+      toast.error("Please choose a valid listing status.")
       return
     }
 
@@ -158,52 +238,46 @@ export default function AddNewJobPage() {
             <SectionHeading step={1} title="Basic Information" />
 
             <div className="space-y-4">
-              <Field label="Job Title *" htmlFor="title">
-                <Input
-                  id="title"
-                  name="title"
-                  required
-                  placeholder="Frontend Developer"
-                  className={inputStyles}
-                />
-              </Field>
+              <FormField
+                kind="input"
+                id="title"
+                name="title"
+                label="Job Title *"
+                required
+                placeholder="Frontend Developer"
+              />
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Company Name *" htmlFor="company">
-                  <div className="relative">
-                    <Input
-                      id="company"
-                      name="company"
-                      required
-                      placeholder="HirePulse Network"
-                      className={`${inputStyles} pr-10`}
-                    />
-                    <Building2 className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#a0a0ab]" />
-                  </div>
-                </Field>
+                <FormField
+                  kind="input"
+                  id="company"
+                  name="company"
+                  label="Company Name *"
+                  required
+                  placeholder="HirePulse Network"
+                  icon={<Building2 className="size-4" />}
+                />
 
-                <Field label="Job Category *" htmlFor="category">
-                  <Select name="category">
-                    <SelectTrigger id="category" className={selectStyles}>
-                      <SelectValue placeholder="Select a category" />
-                    </SelectTrigger>
-                    <SelectContent
-                      alignItemWithTrigger={false}
-                      className="border border-[#2a2a2b] bg-[#1e1e21] text-white"
-                    >
-                      {JOB_CATEGORIES.map((category) => (
-                        <SelectItem
-                          key={category}
-                          value={category}
-                          className="focus:bg-[#2a2a2b] focus:text-white"
-                        >
-                          {category}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
+                <FormField
+                  kind="select"
+                  id="category"
+                  name="category"
+                  label="Job Category *"
+                  required
+                  options={JOB_CATEGORIES}
+                  placeholder="Select a category"
+                />
               </div>
+
+              <FormField
+                kind="select"
+                id="status"
+                name="status"
+                label="Listing Status *"
+                required
+                options={JOB_STATUSES}
+                defaultValue="Active"
+              />
 
               <div className="space-y-2">
                 <p className="text-sm font-medium text-[#f4f4f5]">Job Type *</p>
@@ -264,73 +338,54 @@ export default function AddNewJobPage() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Job Location *" htmlFor="location">
-                  <div className="relative">
-                    <Input
-                      id="location"
-                      name="location"
-                      required
-                      placeholder="New York, USA"
-                      className={`${inputStyles} pr-10`}
-                    />
-                    <MapPin className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#a0a0ab]" />
-                  </div>
-                </Field>
+                <FormField
+                  kind="input"
+                  id="location"
+                  name="location"
+                  label="Job Location *"
+                  required
+                  placeholder="New York, USA"
+                  icon={<MapPin className="size-4" />}
+                />
 
-                <Field label="Application Deadline" htmlFor="deadline">
-                  <Input
-                    id="deadline"
-                    name="deadline"
-                    type="date"
-                    className={`${inputStyles} scheme-dark`}
-                  />
-                </Field>
+                <FormField
+                  kind="input"
+                  id="deadline"
+                  name="deadline"
+                  label="Application Deadline"
+                  inputType="date"
+                />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="Min Salary / Rate" htmlFor="minSalary">
-                  <Input
-                    id="minSalary"
-                    name="minSalary"
-                    type="number"
-                    min={0}
-                    placeholder="25"
-                    className={inputStyles}
-                  />
-                </Field>
+                <FormField
+                  kind="input"
+                  id="minSalary"
+                  name="minSalary"
+                  label="Min Salary / Rate"
+                  inputType="number"
+                  min={0}
+                  placeholder="25"
+                />
 
-                <Field label="Max Salary / Rate" htmlFor="maxSalary">
-                  <Input
-                    id="maxSalary"
-                    name="maxSalary"
-                    type="number"
-                    min={0}
-                    placeholder="40"
-                    className={inputStyles}
-                  />
-                </Field>
+                <FormField
+                  kind="input"
+                  id="maxSalary"
+                  name="maxSalary"
+                  label="Max Salary / Rate"
+                  inputType="number"
+                  min={0}
+                  placeholder="40"
+                />
 
-                <Field label="Frequency" htmlFor="frequency">
-                  <Select name="frequency" defaultValue={SALARY_FREQUENCIES[0]}>
-                    <SelectTrigger id="frequency" className={selectStyles}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent
-                      alignItemWithTrigger={false}
-                      className="border border-[#2a2a2b] bg-[#1e1e21] text-white"
-                    >
-                      {SALARY_FREQUENCIES.map((frequency) => (
-                        <SelectItem
-                          key={frequency}
-                          value={frequency}
-                          className="focus:bg-[#2a2a2b] focus:text-white"
-                        >
-                          {frequency}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
+                <FormField
+                  kind="select"
+                  id="frequency"
+                  name="frequency"
+                  label="Frequency"
+                  options={SALARY_FREQUENCIES}
+                  defaultValue={SALARY_FREQUENCIES[0]}
+                />
               </div>
             </div>
           </section>
@@ -340,28 +395,23 @@ export default function AddNewJobPage() {
             <SectionHeading step={3} title="Responsibilities & Requirements" />
 
             <div className="space-y-4">
-              <Field label="Key Responsibilities *" htmlFor="responsibilities">
-                <Textarea
-                  id="responsibilities"
-                  name="responsibilities"
-                  required
-                  placeholder="Describe what this person will do day to day..."
-                  className={textareaStyles}
-                />
-              </Field>
+              <FormField
+                kind="textarea"
+                id="responsibilities"
+                name="responsibilities"
+                label="Key Responsibilities *"
+                required
+                placeholder="Describe what this person will do day to day..."
+              />
 
-              <Field
+              <FormField
+                kind="textarea"
+                id="requirements"
+                name="requirements"
                 label="Qualifications & Requirements *"
-                htmlFor="requirements"
-              >
-                <Textarea
-                  id="requirements"
-                  name="requirements"
-                  required
-                  placeholder="List the skills and experience you are looking for..."
-                  className={textareaStyles}
-                />
-              </Field>
+                required
+                placeholder="List the skills and experience you are looking for..."
+              />
             </div>
           </section>
         </div>

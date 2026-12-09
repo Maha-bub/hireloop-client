@@ -15,11 +15,16 @@ export type JobFormEntries = {
     frequency: string
     responsibilities: string
     requirements: string
+    status: "Active" | "Closed"
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000'
 
 export default async function CreateJobs(data: JobFormEntries) {
+    if (data.status !== "Active" && data.status !== "Closed") {
+        return { success: false, error: "Choose Active or Closed as the job status." }
+    }
+
     try {
         const response = await fetch(`${BASE_URL}/jobs`, {
             method: 'POST',
