@@ -5,18 +5,50 @@ import { ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/lib/auth-client"
-import { JobFormEntries } from "@/lib/actions/jobs"
+import type { ManagedJob } from "@/lib/api/jobs"
+import { applyToAJob } from "@/lib/actions/applications"
+import toast from "react-hot-toast"
 
-export function ApplyJobButton({ fullWidth = false, job }: { fullWidth?: boolean, job: JobFormEntries }) {
+export function ApplyJobButton({ fullWidth = false, job }: { fullWidth?: boolean, job: ManagedJob }) {
   const router = useRouter()
   const sessionUser = useSession()
+  const user = sessionUser?.data?.user;
 
 
-  function handleApplyJob() {
-    console.log("Apply for this job clicked")
-    if (!sessionUser?.data?.user) {
+  async function handleApplyJob() {
+    if (!user) {
       router.push(`/sign-in?redirectTo=/browse-jobs/${job._id}`)
       return
+    } else if (user?.role === 'seeker') {
+      if (!job) {
+        toast.error("Job details are unavailable. Please refresh and try again.")
+        return
+      }
+
+      const application = {
+        jobId: job._id,
+        userId: user.id,
+        email: user.email,
+        jobTitle: job.title,
+        companyName: job.company,
+        location: job.location,
+        jobType: job.jobType,
+        requirements: job.requirements,
+        responsibilities: job.responsibilities,
+      }
+      try {
+        const result = await applyToAJob(application)
+        if (result?.insertedId || result?.acknowledged) {
+          toast.success("Application submitted successfully")
+          router.push("/browse-jobs")
+        } else {
+          toast.error("The application could not be saved. Please try again.")
+        }
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Could not submit application.")
+      }
+    } else {
+      toast.error("Only job seekers can apply to jobs.")
     }
   }
 

@@ -208,7 +208,7 @@ export default async function BrowseJobDetailPage({
                     Sign in to continue with your application for this role.
                   </p>
                   <div className="mt-4">
-                    <ApplyJobButton fullWidth />
+                    <ApplyJobButton fullWidth job={job} />
                   </div>
                 </>
               )}

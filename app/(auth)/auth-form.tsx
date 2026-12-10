@@ -125,20 +125,20 @@ export function AuthForm({ mode }: AuthFormProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
-        <div className="absolute top-[-14rem] left-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-[#5c53fe]/15 blur-[120px]" />
-        <div className="absolute right-[-16rem] bottom-[-20rem] size-[38rem] rounded-full bg-[#8d49ff]/10 blur-[130px]" />
+        <div className="absolute -top-56 left-1/2 size-136 -translate-x-1/2 rounded-full bg-[#5c53fe]/15 blur-[120px]" />
+        <div className="absolute -right-64 -bottom-80 size-152 rounded-full bg-[#8d49ff]/10 blur-[130px]" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] bg-size-[72px_72px]" />
       </div>
 
-      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#111115]/90 shadow-[0_32px_120px_rgba(0,0,0,0.5)] lg:grid-cols-[0.92fr_1.08fr]">
-        <aside className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[radial-gradient(ellipse_at_10%_0%,rgba(92,83,254,0.27),transparent_55%),linear-gradient(145deg,#191821,#101014_70%)] p-10 lg:flex xl:p-12">
+      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-white/9 bg-[#111115]/90 shadow-[0_32px_120px_rgba(0,0,0,0.5)] lg:grid-cols-[0.92fr_1.08fr]">
+        <aside className="relative hidden min-h-162.5 flex-col justify-between overflow-hidden border-r border-white/8 bg-[radial-gradient(ellipse_at_10%_0%,rgba(92,83,254,0.27),transparent_55%),linear-gradient(145deg,#191821,#101014_70%)] p-10 lg:flex xl:p-12">
           <div
             aria-hidden="true"
-            className="absolute right-[-6rem] bottom-[-8rem] size-[24rem] rounded-full border border-white/[0.06]"
+            className="absolute -right-24 -bottom-32 size-96 rounded-full border border-white/6"
           >
-            <div className="absolute inset-8 rounded-full border border-white/[0.06]" />
-            <div className="absolute inset-16 rounded-full border border-white/[0.06]" />
-            <div className="absolute inset-24 rounded-full border border-white/[0.06]" />
+            <div className="absolute inset-8 rounded-full border border-white/6" />
+            <div className="absolute inset-16 rounded-full border border-white/6" />
+            <div className="absolute inset-24 rounded-full border border-white/6" />
           </div>
 
           <div className="relative max-w-sm">
@@ -149,7 +149,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
             <Link
               href="/"
-              className="my-5 flex h-[44px] w-[154px] shrink-0 items-center"
+              className="my-5 flex h-11 w-38.5 shrink-0 items-center"
               aria-label="HireLoop home"
             >
               <Image
