@@ -31,6 +31,8 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   async function handleSignIn(formEntries: FormEntries) {
     const { email, password } = formEntries
+    const searchParams = new URLSearchParams(window.location.search)
+    const redirectTo = searchParams.get("redirectTo") || "/";
 
     setStatus("Signing in...")
 
@@ -39,7 +41,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         email: String(email),
         password: String(password),
         rememberMe: true,
-        callbackURL: "/",
+        callbackURL: redirectTo,
       })
 
       if (error) {

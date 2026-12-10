@@ -85,12 +85,20 @@ export default async function RecruiterJobDetailPage({
               <span className="inline-flex items-center gap-2"><Users className="size-4" />{job.applicants} applicants</span>
             </div>
           </div>
-          <Link
-            href={`/dashboard/recruiter/jobs/${job._id}/edit`}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#5c53fe] px-4 text-sm font-medium hover:bg-[#5c53fe]/90"
-          >
-            <Pencil className="size-4" /> Edit job
-          </Link>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button
+              type="button"
+              className="inline-flex h-10 items-center justify-center rounded-xl bg-[#5c53fe] px-4 text-sm font-medium text-white hover:bg-[#5c53fe]/90"
+            >
+              Apply Now
+            </button>
+            <Link
+              href={`/dashboard/recruiter/jobs/${job._id}/edit`}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-medium hover:bg-white/[0.08]"
+            >
+              <Pencil className="size-4" /> Edit job
+            </Link>
+          </div>
         </header>
 
         <section className="mt-5 grid gap-5 lg:grid-cols-[1fr_300px]">
