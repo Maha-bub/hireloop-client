@@ -198,7 +198,7 @@ export default function AddNewJobPage() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="min-h-svh bg-[#131314] px-4 py-6 text-white sm:px-6 lg:px-8"
+      className="min-h-[calc(100svh-128px)] bg-[#131314] px-4 py-6 text-white sm:min-h-[calc(100svh-146px)] sm:px-6 lg:px-8"
     >
       <div className="mx-auto w-full max-w-258">
         {/* Page header */}

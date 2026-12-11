@@ -38,7 +38,7 @@ export default async function RecruiterJobDetailPage({
 
   if (!job) {
     return (
-      <main className="min-h-svh bg-[#131314] px-4 py-6 text-white sm:px-6 lg:px-8">
+      <main className="min-h-[calc(100svh-128px)] bg-[#131314] px-4 py-6 text-white sm:min-h-[calc(100svh-146px)] sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-5xl">
           <Link
             href="/dashboard/recruiter/jobs"
@@ -61,7 +61,7 @@ export default async function RecruiterJobDetailPage({
       : "Not specified"
 
   return (
-    <main className="min-h-svh bg-[#131314] px-4 py-6 text-white sm:px-6 lg:px-8">
+    <main className="min-h-[calc(100svh-128px)] bg-[#131314] px-4 py-6 text-white sm:min-h-[calc(100svh-146px)] sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-5xl">
         <Link
           href="/dashboard/recruiter/jobs"

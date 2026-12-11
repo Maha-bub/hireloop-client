@@ -99,9 +99,8 @@ export function DashboardSidebar({ role }: { role: DashboardRole }) {
   const activeUrl = getActiveUrl(pathname, menuItems)
 
   return (
-    <Sidebar className="border-r border-white/10 bg-[#101014]">
-      {/* Header */}
-      <SidebarHeader className="px-5 py-6">
+    <Sidebar className="top-20 h-[calc(100svh-5rem)] border-r border-sidebar-border bg-sidebar sm:top-[6.125rem] sm:h-[calc(100svh-6.125rem)]">
+      <SidebarHeader className="px-5 py-5">
         <Link
           href={home}
           className="text-xl font-bold tracking-tight text-white"
@@ -113,7 +112,6 @@ export function DashboardSidebar({ role }: { role: DashboardRole }) {
         </p>
       </SidebarHeader>
 
-      {/* Navigation */}
       <SidebarContent className="px-3 py-3">
         <SidebarGroup className="p-0">
           <SidebarGroupContent>
@@ -144,7 +142,6 @@ export function DashboardSidebar({ role }: { role: DashboardRole }) {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Footer */}
       <SidebarFooter className="border-t border-white/10 px-4 py-4">
         <p className="text-center text-xs text-white/35">
           © 2026 HireLoop. All rights reserved.

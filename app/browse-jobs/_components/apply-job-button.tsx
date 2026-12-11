@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowUpRight } from "lucide-react"
+import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
@@ -9,13 +10,21 @@ import type { ManagedJob } from "@/lib/api/jobs"
 import { applyToAJob } from "@/lib/actions/applications"
 import toast from "react-hot-toast"
 
-export function ApplyJobButton({ fullWidth = false, job }: { fullWidth?: boolean, job: ManagedJob }) {
+export function ApplyJobButton({
+  fullWidth = false,
+  job,
+}: {
+  fullWidth?: boolean
+  job: ManagedJob
+}) {
+  const [submitting, setSubmitting] = useState(false)
   const router = useRouter()
   const sessionUser = useSession()
-  const user = sessionUser?.data?.user;
-
+  const user = sessionUser?.data?.user
 
   async function handleApplyJob() {
+    if (submitting) return
+
     if (!user) {
       router.push(`/sign-in?redirectTo=/browse-jobs/${job._id}`)
       return
@@ -27,8 +36,6 @@ export function ApplyJobButton({ fullWidth = false, job }: { fullWidth?: boolean
 
       const application = {
         jobId: job._id,
-        userId: user.id,
-        email: user.email,
         jobTitle: job.title,
         companyName: job.company,
         location: job.location,
@@ -36,16 +43,21 @@ export function ApplyJobButton({ fullWidth = false, job }: { fullWidth?: boolean
         requirements: job.requirements,
         responsibilities: job.responsibilities,
       }
+      setSubmitting(true)
       try {
         const result = await applyToAJob(application)
-        if (result?.insertedId || result?.acknowledged) {
+        if (result?.insertedId) {
           toast.success("Application submitted successfully")
           router.push("/browse-jobs")
+        } else if (result?.alreadyApplied) {
+          toast("You have already applied to this job.")
         } else {
           toast.error("The application could not be saved. Please try again.")
         }
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Could not submit application.")
+      } finally {
+        setSubmitting(false)
       }
     } else {
       toast.error("Only job seekers can apply to jobs.")
@@ -56,9 +68,11 @@ export function ApplyJobButton({ fullWidth = false, job }: { fullWidth?: boolean
     <Button
       type="button"
       onClick={handleApplyJob}
+      disabled={submitting}
       className={`h-11 shrink-0 rounded-xl bg-[#5c53fe] px-5 text-sm font-medium text-white transition-colors hover:bg-[#4d45e8] ${fullWidth ? "w-full" : ""}`}
     >
-      Apply for this job <ArrowUpRight className="size-4" />
+      {submitting ? "Submitting…" : "Apply for this job"}
+      <ArrowUpRight className="size-4" />
     </Button>
   )
 }
