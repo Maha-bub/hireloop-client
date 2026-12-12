@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/lib/auth-client"
 import type { ManagedJob } from "@/lib/api/jobs"
-import { applyToAJob } from "@/lib/actions/applications"
+import { applyToAJob, getApplicationsCount } from "@/lib/actions/applications"
 import toast from "react-hot-toast"
 
 export function ApplyJobButton({
@@ -28,38 +28,46 @@ export function ApplyJobButton({
     if (!user) {
       router.push(`/sign-in?redirectTo=/browse-jobs/${job._id}`)
       return
-    } else if (user?.role === 'seeker') {
+    } else if (user.role === 'seeker') {
       if (!job) {
         toast.error("Job details are unavailable. Please refresh and try again.")
         return
       }
 
-      const application = {
-        jobId: job._id,
-        jobTitle: job.title,
-        companyName: job.company,
-        location: job.location,
-        jobType: job.jobType,
-        requirements: job.requirements,
-        responsibilities: job.responsibilities,
-      }
-      setSubmitting(true)
-      try {
-        const result = await applyToAJob(application)
-        if (result?.insertedId) {
-          toast.success("Application submitted successfully")
-          router.push("/browse-jobs")
-        } else if (result?.alreadyApplied) {
-          toast("You have already applied to this job.")
-        } else {
-          toast.error("The application could not be saved. Please try again.")
+      const countApplications = await getApplicationsCount(`applicationId=${job._id}`)
+      if (countApplications.count >= 10) {
+        router.push("/payment")
+        toast.error("You have already reached the limit of 10 applications.")
+        return
+      } else {
+        const application = {
+          jobId: job._id,
+          jobTitle: job.title,
+          companyName: job.company,
+          location: job.location,
+          jobType: job.jobType,
+          requirements: job.requirements,
+          responsibilities: job.responsibilities,
         }
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Could not submit application.")
-      } finally {
-        setSubmitting(false)
+        setSubmitting(true)
+        try {
+          const result = await applyToAJob(application)
+          if (result?.insertedId) {
+            toast.success("Application submitted successfully")
+            router.push("/browse-jobs")
+          } else if (result?.alreadyApplied) {
+            toast("You have already applied to this job.")
+          } else {
+            toast.error("The application could not be saved. Please try again.")
+          }
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : "Could not submit application.")
+        } finally {
+          setSubmitting(false)
+        }
       }
-    } else {
+    }
+    else {
       toast.error("Only job seekers can apply to jobs.")
     }
   }

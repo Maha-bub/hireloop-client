@@ -8,6 +8,51 @@ import { getDashboardRole } from "@/lib/dashboard"
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000"
 
+export async function getApplicationsCount(
+  query: string,
+): Promise<{ count: number }> {
+  const session = await auth.api.getSession({ headers: await headers() })
+
+  if (!session?.user) {
+    throw new Error("Sign in to view your applications.")
+  }
+
+  if (getDashboardRole(session.user.role) !== "seeker") {
+    throw new Error("Only job seekers can view their applications.")
+  }
+
+  const params = new URLSearchParams(query.replace(/^\?/, ""))
+  params.set("userId", session.user.id)
+
+  let response: Response
+  try {
+    response = await fetch(
+      `${BASE_URL}/applications/count?${params.toString()}`,
+      { cache: "no-store" },
+    )
+  } catch {
+    throw new Error(
+      `Could not reach the applications API at ${BASE_URL}. Check that the API is running and NEXT_PUBLIC_API_BASE_URL is correct.`,
+    )
+  }
+
+  const result = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw new Error(
+      result?.message ||
+        result?.error ||
+        `Could not fetch application count (HTTP ${response.status}).`,
+    )
+  }
+
+  if (typeof result?.count !== "number") {
+    throw new Error("The applications API returned an unexpected response.")
+  }
+
+  return { count: result.count }
+}
+
 export async function getApplications(query = ""): Promise<JobApplication[]> {
   const session = await auth.api.getSession({ headers: await headers() })
 

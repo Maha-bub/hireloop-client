@@ -15,6 +15,7 @@ import toast from "react-hot-toast";
 
 type AuthMode = "sign-in" | "sign-up"
 type FormEntries = Record<string, FormDataEntryValue>
+type RequestedRole = "seeker" | "recruiter" | "admin"
 
 type AuthFormProps = {
   mode: AuthMode
@@ -32,7 +33,12 @@ export function AuthForm({ mode }: AuthFormProps) {
   async function handleSignIn(formEntries: FormEntries) {
     const { email, password } = formEntries
     const searchParams = new URLSearchParams(window.location.search)
-    const redirectTo = searchParams.get("redirectTo") || "/";
+    const requestedRedirect = searchParams.get("redirectTo")
+    const redirectTo =
+      requestedRedirect?.startsWith("/") &&
+      !requestedRedirect.startsWith("//")
+        ? requestedRedirect
+        : "/"
 
     setStatus("Signing in...")
 
@@ -54,7 +60,8 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       setStatus("");
 
-      router.push("/");
+      router.replace(redirectTo)
+      router.refresh()
     } catch (error) {
       console.error("SignIn error:", error);
 
@@ -68,11 +75,14 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     if (
       requestedRole !== "seeker" &&
-      requestedRole !== "recruiter"
+      requestedRole !== "recruiter" &&
+      requestedRole !== "admin"
     ) {
       toast.error("Please choose a valid account type.");
       return;
     }
+
+    const role = requestedRole as RequestedRole
 
     setStatus("Creating your account...");
 
@@ -81,8 +91,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         name: String(name),
         email: String(email),
         password: String(password),
-        requestedRole: String(requestedRole),
-        autoSignIn: false,
+        requestedRole: role,
       });
 
       if (error) {
