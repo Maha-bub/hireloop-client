@@ -14,17 +14,19 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@better-auth/mongo-adapter": "^1.7.29",
+    "@stripe/stripe-js": "^10.5.0",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.88.0",
     "mongodb": "^7.10.0",
-    "next": "16.4.6",
+    "next": "^16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hot-toast": "^2.6.1",
+    "stripe": "^23.3.0",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
