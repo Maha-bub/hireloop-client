@@ -60,7 +60,7 @@ export default async function PaymentPage({ searchParams }: {
                         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/8 pb-6">
                             <div>
                                 <span className="inline-flex rounded-full border border-[#8b83ff]/20 bg-[#5c53fe]/10 px-3 py-1 text-xs font-medium text-[#c7c3ff]">
-                                    Monthly plan
+                                    One-time plan
                                 </span>
                                 <h2 className="mt-4 text-2xl font-semibold">Pro</h2>
                                 <p className="mt-1 text-sm text-white/50">
@@ -71,7 +71,7 @@ export default async function PaymentPage({ searchParams }: {
                                 <span className="text-3xl font-semibold tracking-tight">
                                     $19
                                 </span>
-                                <span className="text-sm text-white/45"> / month</span>
+                                <span className="text-sm text-white/45"> one-time</span>
                             </p>
                         </div>
 
@@ -95,8 +95,7 @@ export default async function PaymentPage({ searchParams }: {
                         </div>
 
                         <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-4 text-sm leading-6 text-white/50">
-                            Your plan renews monthly. You can manage or cancel your
-                            subscription from your account once billing is available.
+                            This is a one-time payment processed securely by Stripe.
                         </div>
                     </section>
 
@@ -106,7 +105,7 @@ export default async function PaymentPage({ searchParams }: {
                         <div className="mt-6 flex items-start justify-between gap-4 border-b border-white/8 pb-5 text-sm">
                             <div>
                                 <p className="font-medium text-white/85">HireLoop Pro</p>
-                                <p className="mt-1 text-white/45">Monthly subscription</p>
+                                <p className="mt-1 text-white/45">One-time payment</p>
                             </div>
                             <span className="font-medium">$19.00</span>
                         </div>
@@ -141,7 +140,7 @@ export default async function PaymentPage({ searchParams }: {
 
                         <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-white/35">
                             <LockKeyhole className="size-3.5" aria-hidden="true" />
-                            No payment will be taken until checkout is connected.
+                            Your payment is handled securely on Stripe Checkout.
                         </p>
                     </aside>
                 </div>
