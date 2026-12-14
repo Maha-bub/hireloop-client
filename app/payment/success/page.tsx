@@ -2,6 +2,7 @@ import Link from "next/link"
 import { CheckCircle2, CircleAlert } from "lucide-react"
 import getSession from "@/lib/core/server"
 import { stripe } from "@/lib/stripe"
+import { checkOutVerify } from "@/lib/actions/payment"
 
 type PaymentSuccessPageProps = {
   searchParams: Promise<{ session_id?: string }>
@@ -31,6 +32,8 @@ export default async function PaymentSuccessPage({
         checkoutSession.payment_status === "paid"
       ) {
         paidSession = checkoutSession
+        const result = await checkOutVerify(sessionId)
+        console.log(result)
       }
     } catch {
       // Treat malformed, expired, or unknown session IDs as unverified.
@@ -39,9 +42,9 @@ export default async function PaymentSuccessPage({
 
   const formattedTotal = paidSession
     ? new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: paidSession.currency ?? "usd",
-      }).format((paidSession.amount_total ?? 0) / 100)
+      style: "currency",
+      currency: paidSession.currency ?? "usd",
+    }).format((paidSession.amount_total ?? 0) / 100)
     : null
 
   return (
