@@ -3,6 +3,7 @@ import { CheckCircle2, CircleAlert } from "lucide-react"
 import getSession from "@/lib/core/server"
 import { stripe } from "@/lib/stripe"
 import { checkOutVerify } from "@/lib/actions/payment"
+import { getPremiumUserById } from "@/lib/api/user"
 
 type PaymentSuccessPageProps = {
   searchParams: Promise<{ session_id?: string }>
@@ -18,6 +19,7 @@ export default async function PaymentSuccessPage({
   const user = userSession?.user
 
   let paidSession = null
+  let stripePaymentComplete = false
   if (sessionId && user?.id && user.email) {
     try {
       const checkoutSession = await stripe.checkout.sessions.retrieve(sessionId)
@@ -31,9 +33,14 @@ export default async function PaymentSuccessPage({
         checkoutSession.status === "complete" &&
         checkoutSession.payment_status === "paid"
       ) {
-        paidSession = checkoutSession
+        stripePaymentComplete = true
         const result = await checkOutVerify(sessionId)
-        console.log(result)
+        if (result?.success === true) {
+          paidSession = checkoutSession
+        } else if (result?.message === "Payment already exists") {
+          const premiumStatus = await getPremiumUserById({ userId: user.id })
+          if (premiumStatus.premium) paidSession = checkoutSession
+        }
       }
     } catch {
       // Treat malformed, expired, or unknown session IDs as unverified.
@@ -80,11 +87,14 @@ export default async function PaymentSuccessPage({
               aria-hidden="true"
             />
             <h1 className="mt-5 text-3xl font-semibold tracking-tight">
-              Payment not verified
+              {stripePaymentComplete
+                ? "Payment received, activation pending"
+                : "Payment not verified"}
             </h1>
             <p className="mt-3 leading-7 text-white/60">
-              We couldn’t confirm a completed payment for this account. If you just
-              paid, allow a moment and check your Stripe receipt before trying again.
+              {stripePaymentComplete
+                ? "Stripe confirmed your payment, but we couldn’t confirm the premium account update yet. Please contact support before trying to pay again."
+                : "We couldn’t confirm a completed payment for this account. If you just paid, allow a moment and check your Stripe receipt before trying again."}
             </p>
             <Link
               className="mt-8 inline-flex h-11 items-center justify-center rounded-xl bg-[#5c53fe] px-6 text-white hover:bg-[#4b42f0]"

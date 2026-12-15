@@ -9,6 +9,7 @@ import { useSession } from "@/lib/auth-client"
 import type { ManagedJob } from "@/lib/api/jobs"
 import { applyToAJob, getApplicationsCount } from "@/lib/actions/applications"
 import toast from "react-hot-toast"
+import { getPremiumUserById } from "@/lib/api/user"
 
 export function ApplyJobButton({
   fullWidth = false,
@@ -35,9 +36,18 @@ export function ApplyJobButton({
       }
 
       const countApplications = await getApplicationsCount(`applicationId=${job._id}`)
-      if (countApplications.count >= 10) {
+
+      let premiumUser
+      try {
+        premiumUser = await getPremiumUserById({ userId: user.id })
+      } catch {
+        toast.error("Could not check your premium status. Please try again.")
+        return
+      }
+
+      if (!premiumUser.premium && countApplications.count >= 2) {
         router.push("/payment")
-        toast.error("You have already reached the limit of 10 applications.")
+        toast.error("You have reached the free application limit.")
         return
       } else {
         const application = {

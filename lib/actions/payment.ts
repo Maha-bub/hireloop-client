@@ -7,8 +7,14 @@ export const checkOutVerify = async (sessionId: string) => {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({ sessionId }),
+        cache: 'no-store',
     })
     const result = await response.json().catch(() => null)
+
+    if (!response.ok) {
+        throw new Error(result?.message || 'Payment verification request failed.')
+    }
+
     return result
 }
 
